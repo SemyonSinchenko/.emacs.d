@@ -390,6 +390,10 @@ Without NAME, prompt; typing a new name creates that workspace."
 ;; Sidebar commands (stable my-sidebar-* API over treemacs)
 ;; ------------------------------------------------------------------
 
+(defvar my-sidebar-before-show-hook nil
+  "Run before a sidebar command takes the left side window.
+A module with its own side panel closes it here (desktop-agents).")
+
 (defun my-sidebar--visible-p ()
   "Non-nil when the treemacs window is visible on this frame."
   (and (fboundp 'treemacs-current-visibility)
@@ -412,8 +416,9 @@ Without NAME, prompt; typing a new name creates that workspace."
   "Show a sidebar panel of buffers grouped by workspace.
 Every workspace is one group, like a GNOME-workspace overview.
 The panel takes the left side window (replacing the treemacs tree
-while open); `C-c `' brings the file tree back."
+while open); `my-sidebar-toggle' brings the file tree back."
   (interactive)
+  (run-hooks 'my-sidebar-before-show-hook)
   (require 'ibuffer)
   (let ((buf (get-buffer-create my-ws-buffers-buffer)))
     (with-current-buffer buf
@@ -433,6 +438,7 @@ while open); `C-c `' brings the file tree back."
   (interactive)
   (when (and (my-ws--ensure-treemacs)
              (not (my-sidebar--visible-p)))
+    (run-hooks 'my-sidebar-before-show-hook)
     (my-ws--seed-sidebar (my-ws-current-group))
     (my-sidebar--apply-width)
     (save-selected-window (treemacs))))
@@ -448,6 +454,7 @@ while open); `C-c `' brings the file tree back."
   "Toggle the treemacs sidebar (file tree)."
   (interactive)
   (when (my-ws--ensure-treemacs)
+    (run-hooks 'my-sidebar-before-show-hook)
     (my-ws--seed-sidebar (my-ws-current-group))
     (my-sidebar--apply-width)
     (treemacs)))
@@ -456,6 +463,7 @@ while open); `C-c `' brings the file tree back."
   "Select (and if needed open) the treemacs sidebar window."
   (interactive)
   (when (my-ws--ensure-treemacs)
+    (run-hooks 'my-sidebar-before-show-hook)
     (my-ws--seed-sidebar (my-ws-current-group))
     (treemacs-select-window)))
 

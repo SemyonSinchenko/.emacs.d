@@ -29,7 +29,8 @@
 ;; project, and s exposes the built-in project switch dispatcher.
 ;; Git lives under C-c g: g Magit status, s/u/a difftastic diff of
 ;; staged/unstaged/all changes, f diff of one picked changed file,
-;; e LLM explainer of the changes (desktop-git-explain).
+;; e LLM explainer of the changes (desktop-git-explain), r
+;; open-code-review of a branch range or the changes (desktop-ocr).
 ;; Databricks (dbx-el) lives under C-c d: d menu, x context, j/J jobs,
 ;; s SQL editor, z Python REPL, D doctor (the package's own keymap,
 ;; bound only when desktop-dbx is loaded; o opens an ID / URL); f
@@ -112,6 +113,8 @@ Only populated when the pomodoro module is loaded.")
             ;; `delete-forward-char' работает как <delete>: с активным
             ;; region удаляет выделение, иначе — символ вперед.
             ("C-d" . delete-forward-char))
+    (agents ("C-c `" . my-agents-toggle)  ; agent-shells by workspace
+            ("C-c ~" . my-sidebar-toggle)) ; the file tree moves here
     (dired ("RET" . my-dired-find-file)) ; videos play in the external player
     (project ("b" . my-project-open)
              ("a" . my-project-add)
@@ -122,6 +125,7 @@ Only populated when the pomodoro module is loaded.")
          ("a" . my-git-diff-all)           ; difftastic: worktree vs HEAD
          ("f" . my-git-diff-file))         ; pick one changed file
     (git-explain ("e" . my-git-explain))   ; LLM explainer, C-c g e
+    (ocr ("r" . my-ocr-review))           ; open-code-review, C-c g r
     (social ("b" . my-bluesky)
             ("h" . my-hackernews)
             ("l" . my-lem)
@@ -188,6 +192,15 @@ Only populated when the pomodoro module is loaded.")
     ('global
      (dolist (b binds)
        (my-keys--bind global-map (car b) (cdr b))))
+    ('agents
+     ;; Bound only when the agents sidebar is loaded; Home has its own
+     ;; C-c ` binding (desktop-home.el), so it is replaced there too.
+     (when (fboundp 'my-agents-toggle)
+       (dolist (b binds)
+         (my-keys--bind global-map (car b) (cdr b)))
+       (with-eval-after-load 'dashboard
+         (dolist (b binds)
+           (my-keys--bind dashboard-mode-map (car b) (cdr b))))))
     ('dired
      (with-eval-after-load 'dired
        (dolist (b binds)
@@ -205,6 +218,11 @@ Only populated when the pomodoro module is loaded.")
     ('git-explain
      ;; Bound only when the explainer module is loaded.
      (when (fboundp 'my-git-explain)
+       (dolist (b binds)
+         (my-keys--bind my-git-map (car b) (cdr b)))))
+    ('ocr
+     ;; Bound only when the open-code-review module is loaded.
+     (when (fboundp 'my-ocr-review)
        (dolist (b binds)
          (my-keys--bind my-git-map (car b) (cdr b)))))
     ('social
@@ -303,8 +321,14 @@ Only populated when the pomodoro module is loaded.")
      :if (lambda () (fboundp 'my-ws-rename-group)))
     ("d" "Close workspace" my-ws-close
      :if (lambda () (fboundp 'my-ws-close)))
+    ("`" "Agents sidebar" my-agents-toggle
+     :if (lambda () (fboundp 'my-agents-toggle)))
+    ("~" "Files (treemacs)" my-sidebar-toggle
+     :if (lambda () (and (fboundp 'my-sidebar-toggle)
+                         (fboundp 'my-agents-toggle))))
     ("`" "Files (treemacs)" my-sidebar-toggle
-     :if (lambda () (fboundp 'my-sidebar-toggle)))
+     :if (lambda () (and (fboundp 'my-sidebar-toggle)
+                         (not (fboundp 'my-agents-toggle)))))
     ("o" "Buffers overview" my-sidebar-buffers
      :if (lambda () (fboundp 'my-sidebar-buffers)))]
    ["Apps"

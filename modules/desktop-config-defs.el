@@ -235,9 +235,38 @@ root project on first show."
 
 (defcustom my-desktop-sidebar-autoshow nil
   "Open the treemacs sidebar automatically on the first frame.
-When nil (the default), press \"C-c `\" once to show it; the root
-project is seeded either way, so treemacs never asks for one."
+When nil (the default), press \"C-c ~\" once to show it (\"C-c `\"
+when `my-desktop-enable-agents' is nil); the root project is
+seeded either way, so treemacs never asks for one."
   :type 'boolean
+  :group 'my-desktop)
+
+(defcustom my-desktop-enable-agents t
+  "Load desktop-agents: \"C-c `\" shows a sidebar tree of agent-shells.
+The treemacs file tree moves to \"C-c ~\"."
+  :type 'boolean
+  :group 'my-desktop)
+
+(defcustom my-desktop-agents-signs
+  '((running . "🟢")
+    (idle . "✓")
+    (blocked . "🟡")
+    (starting . "…"))
+  "Status signs of the agents sidebar.
+`blocked' means the agent waits for a permission or an answer."
+  :type '(alist :key-type symbol :value-type string)
+  :group 'my-desktop)
+
+(defcustom my-desktop-agents-sign-columns 3
+  "Columns reserved for the sign at the right edge of the sidebar.
+Raise it if a wide emoji gets clipped by the window edge."
+  :type 'natnum
+  :group 'my-desktop)
+
+(defcustom my-desktop-agents-refresh-seconds 1
+  "Seconds between status checks while the agents sidebar is on.
+Applies the next time the sidebar is opened."
+  :type 'number
   :group 'my-desktop)
 
 (defcustom my-desktop-sidebar-width nil
@@ -350,6 +379,69 @@ marked in the `C-c g e s' checklist."
 (defcustom my-desktop-git-explain-instructions-max 16000
   "Maximum characters sent from each instruction file."
   :type 'natnum
+  :group 'my-desktop)
+
+;; C-c g r: open-code-review runs with inline findings (desktop-ocr).
+
+(defcustom my-desktop-enable-ocr t
+  "Load desktop-ocr: `C-c g r' runs open-code-review (ocr).
+The commands report a missing `my-desktop-ocr-executable' on use."
+  :type 'boolean
+  :group 'my-desktop)
+
+(defcustom my-desktop-ocr-executable "ocr"
+  "open-code-review executable, a name in `exec-path' or a path."
+  :type 'string
+  :group 'my-desktop)
+
+(defcustom my-desktop-ocr-config-file "~/.opencodereview/config.json"
+  "ocr config file; read only to complete providers and models."
+  :type 'file
+  :group 'my-desktop)
+
+(defcustom my-desktop-ocr-provider nil
+  "Default `--provider' of ocr runs.  Nil uses the ocr config's."
+  :type '(choice string (const nil))
+  :group 'my-desktop)
+
+(defcustom my-desktop-ocr-model nil
+  "Default `--model' of ocr runs.  Nil uses the provider's default."
+  :type '(choice string (const nil))
+  :group 'my-desktop)
+
+(defcustom my-desktop-ocr-concurrency nil
+  "Default `--concurrency' (concurrent subtasks).  Nil: ocr's own (8)."
+  :type '(choice natnum (const nil))
+  :group 'my-desktop)
+
+(defcustom my-desktop-ocr-max-tokens-budget nil
+  "Default `--max-tokens-budget' (total tokens).  Nil: unlimited."
+  :type '(choice natnum (const nil))
+  :group 'my-desktop)
+
+(defcustom my-desktop-ocr-default-from nil
+  "Default base ref of a reviewed range.
+Nil uses the remote's default branch (origin/HEAD), else the first
+existing of origin/main, origin/master, main, master."
+  :type '(choice string (const nil))
+  :group 'my-desktop)
+
+(defcustom my-desktop-ocr-extra-args nil
+  "Extra arguments of every ocr review, e.g. (\"--effort\" \"high\")."
+  :type '(repeat string)
+  :group 'my-desktop)
+
+(defcustom my-desktop-ocr-comment-width 90
+  "Width at which inline ocr findings are filled."
+  :type 'natnum
+  :group 'my-desktop)
+
+(defcustom my-desktop-ocr-send-preamble
+  "Findings of an automated code review (open-code-review, %s).
+Check each one against the code: fix the valid ones, and say which
+ones you reject and why."
+  "Text before findings sent to an ACP agent; %s is the reviewed range."
+  :type 'string
   :group 'my-desktop)
 
 ;; ------------------------------------------------------------------

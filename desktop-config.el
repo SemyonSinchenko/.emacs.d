@@ -69,8 +69,14 @@
 (setq my-desktop-workspaces '("WS 1"))
 (setq my-desktop-default-workspace "WS 1")
 ;; (setq my-desktop-treemacs-root "~/")  ; sidebar root in each workspace
-(setq my-desktop-sidebar-autoshow nil) ; show with C-c ` when needed
+(setq my-desktop-sidebar-autoshow nil) ; file tree: show with C-c ~
 (setq my-desktop-sidebar-fraction 6)   ; sidebar = 1/6 of frame width
+;; C-c `: sidebar tree of agent-shells by workspace (nil = file tree there).
+(setq my-desktop-enable-agents t)
+;; (setq my-desktop-agents-signs
+;;       '((running . "🟢") (idle . "✓") (blocked . "🟡") (starting . "…")))
+;; (setq my-desktop-agents-sign-columns 3) ; raise if an emoji is clipped
+;; (setq my-desktop-agents-refresh-seconds 1)
 ;; Top-bar workspaces widget: fits into the free strip left of the
 ;; clock; names shorten only when the bar would wrap to 2 lines.
 ;; (setq my-desktop-tab-workspaces-name-width 12) ; cap every name
@@ -122,6 +128,14 @@
 (setq my-desktop-enable-git-explain t)
 ;; (setq my-desktop-git-explain-model 'deepseek-flash)
 ;; (setq my-desktop-git-explain-language "Russian")
+;; C-c g r: open-code-review (`ocr' in PATH, configured with `ocr config').
+;; Menu defaults; nil = the ocr config's provider/model, ocr's own limits:
+(setq my-desktop-enable-ocr t)
+;; (setq my-desktop-ocr-provider "anthropic")
+;; (setq my-desktop-ocr-model "claude-opus-4-6")
+;; (setq my-desktop-ocr-concurrency 4)
+;; (setq my-desktop-ocr-max-tokens-budget 2000000)
+;; (setq my-desktop-ocr-extra-args '("--effort" "high"))
 (setq my-desktop-enable-torrent nil)    ; needs transmission-daemon
 (setq my-desktop-enable-telega t)
 ;; Server options (pick one):
