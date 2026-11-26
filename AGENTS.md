@@ -240,6 +240,9 @@ Always include `lexical-binding: t` at the top of every file.
     budget and FROM...TO (default origin's default branch ... current
     branch) or uncommitted changes, C-c RET starts; the log streams at
     the bottom, then the diff opens maximized with the findings inline
+    (fire-and-forget: a desktop notification announces the end, and a
+    review that ends while you are in another workspace opens on the
+    return to the run's one)
     (n/p, s/S send to the project's ACP agent unsubmitted, w/W copy, g
     rerun, l log, q restore), bound only when `desktop-ocr' is loaded).
     `C-c t` opens a new terminal at the current project perspective's

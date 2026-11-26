@@ -252,6 +252,52 @@ new file mode 100644
       (should-not (plist-get sent :submit))
       (should (string-match-p "^3\\. zzz\\.py:1" (plist-get sent :text))))))
 
+(ert-deftest my-ocr-unreadable-result-is-reported-in-log ()
+  (let ((my-ocr-test--result "{\"status\": \"success\", \"comments\": ["))
+    (my-ocr-test--with-repo
+      (my-ocr--start root '(:mode range :from "main" :to "feature"))
+      (let ((run (my-ocr--run root)))
+        (with-timeout (10 (error "ocr run did not finish"))
+          (while (not (memq (process-status (my-ocr-run-process run))
+                            '(exit signal)))
+            (accept-process-output nil 0.05)))
+        (accept-process-output nil 0.1)
+        (should-not shown)
+        (with-current-buffer (my-ocr-run-log run)
+          (should (string-match-p "failed (exit 0): cannot parse"
+                                  (buffer-string))))
+        ;; The broken result stays for inspection.
+        (should (file-exists-p (my-ocr-run-output run)))
+        (delete-file (my-ocr-run-output run))))))
+
+(ert-deftest my-ocr-deferred-review-opens-on-return ()
+  ;; Loaded first: a later `require' would replace the stub below.
+  (require 'notifications)
+  (my-ocr-test--with-repo
+    (let ((persp "ws") notified)
+      (cl-letf (((symbol-function 'my-git--persp-name) (lambda () persp))
+                ((symbol-function 'display-graphic-p) (lambda (&rest _) t))
+                ((symbol-function 'notifications-notify)
+                 (lambda (&rest args) (setq notified args))))
+        (my-ocr--start root '(:mode range :from "main" :to "feature"))
+        ;; The operator moved to another perspective meanwhile.
+        (setq persp "other")
+        (let ((run (my-ocr-test--wait root)))
+          (should-not shown)
+          (should (my-ocr-run-pending run))
+          (should (string-match-p "3 finding(s); the review opens in \
+workspace ws" (plist-get notified :body)))
+          (with-current-buffer (my-ocr-run-log run)
+            (should (string-match-p "opens in workspace ws" (buffer-string))))
+          ;; Another perspective: still waiting.
+          (my-ocr--show-pending)
+          (should-not shown)
+          ;; Back in the run's perspective: it opens, once.
+          (setq persp "ws")
+          (my-ocr--show-pending)
+          (should (eq shown (get-buffer (my-ocr--buffer-name "review" root))))
+          (should-not (my-ocr-run-pending run)))))))
+
 (ert-deftest my-ocr-refuses-empty-range ()
   (my-ocr-test--with-repo
     (should-error (my-ocr--start root '(:mode range :from "feature"

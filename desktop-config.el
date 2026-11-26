@@ -136,6 +136,7 @@
 ;; (setq my-desktop-ocr-concurrency 4)
 ;; (setq my-desktop-ocr-max-tokens-budget 2000000)
 ;; (setq my-desktop-ocr-extra-args '("--effort" "high"))
+;; (setq my-desktop-ocr-notifications nil) ; no D-Bus notice when done
 (setq my-desktop-enable-torrent nil)    ; needs transmission-daemon
 (setq my-desktop-enable-telega t)
 ;; Server options (pick one):

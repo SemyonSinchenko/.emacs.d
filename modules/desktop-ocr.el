@@ -23,8 +23,11 @@
 ;; the same settings, l shows the log, q quits (restores the layout).
 ;; The log buffer has k (abort; twice kills) and v (show the review).
 ;;
-;; One run per project; switching perspective while it runs is fine:
-;; the review then waits for C-c g r v.
+;; Runs are fire-and-forget, one per project: the end is announced by
+;; a desktop notification (`my-desktop-ocr-notifications') and in the
+;; log.  When the operator is in another perspective (or in the
+;; minibuffer) then, the review opens on the return to the run's
+;; perspective (or once the minibuffer closes); C-c g r v also shows it.
 
 ;;; Code:
 
@@ -39,6 +42,7 @@
 (require 'desktop-project)
 
 (declare-function agent-shell-insert "agent-shell" t)
+(declare-function notifications-notify "notifications" t)
 (declare-function my-dsh-acp--read-running-harness "desktop-dsh-acp"
                   (root prompt))
 (declare-function my-dsh-acp--project-shell "desktop-dsh-acp" (root harness))
@@ -59,7 +63,8 @@
   process
   log         ; log buffer
   start       ; start time
-  result)     ; parsed JSON result, once finished
+  result      ; parsed JSON result, once finished
+  pending)    ; non-nil: the review waits to be shown
 
 (defvar my-ocr--runs (make-hash-table :test #'equal)
   "The latest ocr run per project root.")
@@ -301,15 +306,22 @@ uncommitted work is the worktree vs HEAD plus the untracked files."
           (set-window-point window mark))))))
 
 (defun my-ocr--read-result (file)
-  "Return the parsed JSON result in FILE, or nil when there is none."
-  (when (and (file-readable-p file)
-             (> (file-attribute-size (file-attributes file)) 0))
-    (condition-case nil
+  "Return the parsed JSON result in FILE as (RESULT . PROBLEM).
+RESULT is nil when there is none; PROBLEM then says why."
+  (cond
+   ((not (file-readable-p file))
+    (cons nil (format "no result file %s" file)))
+   ((zerop (file-attribute-size (file-attributes file)))
+    (cons nil (format "empty result file %s" file)))
+   (t
+    (condition-case err
         (with-temp-buffer
           (insert-file-contents file)
-          (json-parse-buffer :object-type 'plist :array-type 'list
-                             :null-object nil :false-object nil))
-      (error nil))))
+          (cons (json-parse-buffer :object-type 'plist :array-type 'list
+                                   :null-object nil :false-object nil)
+                nil))
+      (error (cons nil (format "cannot parse %s: %s"
+                               file (error-message-string err))))))))
 
 (defun my-ocr--log-append (run text)
   "Append TEXT to RUN's log buffer."
@@ -320,14 +332,71 @@ uncommitted work is the worktree vs HEAD plus the untracked files."
           (goto-char (point-max))
           (insert text))))))
 
+(defun my-ocr--report (run face format-string &rest args)
+  "Report FORMAT-STRING with ARGS: echo area, RUN's log in FACE and,
+with `my-desktop-ocr-notifications', a desktop notification.  Runs
+are fire-and-forget: the operator is usually elsewhere when they end."
+  (let ((text (apply #'format format-string args)))
+    (my-ocr--log-append run (propertize (concat text "\n") 'face face))
+    (message "%s" text)
+    (when (and my-desktop-ocr-notifications (display-graphic-p)
+               (require 'notifications nil t))
+      (ignore-errors
+        (notifications-notify :title "open-code-review"
+                              :body (string-remove-prefix "ocr: " text))))))
+
+(defun my-ocr--showable-p (run)
+  "Non-nil when RUN's review may take over the frame now."
+  (and (not (active-minibuffer-window))
+       (equal (my-ocr-run-persp run) (my-git--persp-name))))
+
+(defun my-ocr--show (run)
+  "Show RUN's review maximized in place of its log window."
+  (setf (my-ocr-run-pending run) nil)
+  (dolist (window (get-buffer-window-list (my-ocr-run-log run) nil t))
+    (quit-window nil window))
+  (my-git--maximize (get-buffer (my-ocr--buffer-name
+                                 "review" (my-ocr-run-root run)))))
+
+(defun my-ocr--show-pending ()
+  "Show a finished review waiting for the current perspective.
+Runs from `persp-switch-hook' and after the minibuffer closes."
+  (catch 'shown
+    (maphash
+     (lambda (root run)
+       (when (my-ocr-run-pending run)
+         (cond
+          ((not (get-buffer (my-ocr--buffer-name "review" root)))
+           (setf (my-ocr-run-pending run) nil))
+          ((my-ocr--showable-p run)
+           (my-ocr--show run)
+           (throw 'shown t)))))
+     my-ocr--runs)))
+
+(defun my-ocr--after-minibuffer ()
+  "Show a pending review once the minibuffer is gone."
+  (when (cl-loop for run being the hash-values of my-ocr--runs
+                 thereis (my-ocr-run-pending run))
+    ;; The exit hook runs while the minibuffer is still active.
+    (run-at-time 0 nil #'my-ocr--show-pending)))
+
+(add-hook 'persp-switch-hook #'my-ocr--show-pending)
+(add-hook 'minibuffer-exit-hook #'my-ocr--after-minibuffer)
+
 (defun my-ocr--sentinel (process _event)
-  "Show the review of PROCESS's run once ocr exits."
+  "Show the review of PROCESS's run once ocr exits.
+When the operator is in another perspective or in the minibuffer,
+the review opens on the return to the run's perspective."
   (when (memq (process-status process) '(exit signal))
     (let* ((run (process-get process 'my-ocr-run))
            (code (process-exit-status process))
-           (result (my-ocr--read-result (my-ocr-run-output run)))
+           (output (my-ocr-run-output run))
+           (parsed (my-ocr--read-result output))
+           (result (car parsed))
            (name (my-project--basename (my-ocr-run-root run))))
-      (ignore-errors (delete-file (my-ocr-run-output run)))
+      ;; A result that cannot be read stays on disk for inspection.
+      (when result
+        (ignore-errors (delete-file output)))
       (setf (my-ocr-run-result run) result)
       (my-ocr--log-append
        run (propertize (format "\n[ocr %s with code %d after %s]\n"
@@ -335,27 +404,39 @@ uncommitted work is the worktree vs HEAD plus the untracked files."
                                    "killed" "exited")
                                code (my-ocr--elapsed run))
                        'face 'shadow))
-      (cond
-       ((not result)
-        (message "ocr: %s failed (exit %d), see the log" name code)
-        (my-ocr--display-log (my-ocr-run-log run)))
-       ((equal (plist-get result :status) "skipped")
-        (message "ocr: %s skipped: %s" name (plist-get result :message)))
-       (t
-        (my-ocr--render run)
-        (let ((count (length (plist-get result :comments))))
-          (if (or (active-minibuffer-window)
-                  (not (equal (my-ocr-run-persp run) (my-git--persp-name))))
-              (message "ocr: %s reviewed, %d finding(s); C-c g r v shows them"
-                       name count)
-            (dolist (window (get-buffer-window-list
-                             (my-ocr-run-log run) nil t))
-              (quit-window nil window))
-            (my-git--maximize (get-buffer (my-ocr--buffer-name
-                                           "review" (my-ocr-run-root run))))
-            (message "ocr: %d finding(s)%s" count
-                     (if (zerop code) ""
-                       (format " (exit %d, see the log: l)" code)))))))
+      (condition-case err
+          (cond
+           ((not result)
+            (my-ocr--report run 'error "ocr: %s failed (exit %d): %s"
+                            name code (cdr parsed))
+            (when (my-ocr--showable-p run)
+              (my-ocr--display-log (my-ocr-run-log run))))
+           ((equal (plist-get result :status) "skipped")
+            (my-ocr--report run 'warning "ocr: %s skipped: %s"
+                            name (plist-get result :message)))
+           (t
+            (my-ocr--render run)
+            (let ((count (length (plist-get result :comments)))
+                  (exit (if (zerop code) ""
+                          (format " (exit %d, see the log: l)" code))))
+              (if (my-ocr--showable-p run)
+                  (progn
+                    (my-ocr--show run)
+                    (my-ocr--report run 'success "ocr: %s: %d finding(s)%s"
+                                    name count exit))
+                (setf (my-ocr-run-pending run) t)
+                (my-ocr--report
+                 run 'success "ocr: %s: %d finding(s)%s; the review opens %s"
+                 name count exit
+                 (if (equal (my-ocr-run-persp run) (my-git--persp-name))
+                     "when the minibuffer closes"
+                   (format "in workspace %s (or C-c g r v there)"
+                           (my-ocr-run-persp run))))))))
+        (error
+         (my-ocr--report run 'error "ocr: %s: showing the review failed: %s"
+                         name (error-message-string err))
+         (when (my-ocr--showable-p run)
+           (my-ocr--display-log (my-ocr-run-log run)))))
       (force-mode-line-update t))))
 
 ;; ------------------------------------------------------------------
@@ -784,6 +865,8 @@ Also overrides `diff-mode-shared-map', the read-only diff keys."
                              "review" (my-ocr--current-root)))))
     (unless buffer
       (user-error "No ocr review for this project yet"))
+    (when-let* ((run (my-ocr--run (my-ocr--current-root))))
+      (setf (my-ocr-run-pending run) nil))
     (my-git--maximize buffer)))
 
 (defun my-ocr-abort ()

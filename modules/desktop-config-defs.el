@@ -431,6 +431,11 @@ existing of origin/main, origin/master, main, master."
   :type '(repeat string)
   :group 'my-desktop)
 
+(defcustom my-desktop-ocr-notifications t
+  "Send a desktop notification (D-Bus) when an ocr run finishes."
+  :type 'boolean
+  :group 'my-desktop)
+
 (defcustom my-desktop-ocr-comment-width 90
   "Width at which inline ocr findings are filled."
   :type 'natnum
