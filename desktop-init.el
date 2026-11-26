@@ -37,6 +37,11 @@
 ;; updating packages they flood *Warnings* and can freeze redisplay.
 (setq native-comp-async-report-warnings-errors nil)
 
+;; Emacs 31 warns about loaded files without a `lexical-binding' cookie,
+;; e.g. Fedora's site-start.d/cmake-init.el (loaded before this file;
+;; startup warnings are deferred, so suppressing them here still works).
+(add-to-list 'warning-suppress-types '(files missing-lexbind-cookie))
+
 (setq inhibit-startup-screen t
       inhibit-startup-message t
       inhibit-startup-echo-area-message (user-login-name)

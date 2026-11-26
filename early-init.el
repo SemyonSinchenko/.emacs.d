@@ -16,6 +16,12 @@
 This is equivalent to (set (make-local-variable SYMBOL) VALUE)."
     (set (make-local-variable symbol) value)))
 
+;;; Emacs 31 warns about every loaded file without a `lexical-binding'
+;;; cookie, including Fedora's /usr/share/emacs/site-lisp/site-start.d/
+;;; (cmake-init.el, ...), which we cannot fix.  Startup warnings are
+;;; deferred until after init, so suppressing them here is enough.
+(add-to-list 'warning-suppress-types '(files missing-lexbind-cookie))
+
 ;;; Packages: elpa/ is shared with the Emacs Desktop, so activating
 ;;; everything at startup would load the Desktop's packages too.
 ;;; core-package.el activates only `my-ide-packages' and their deps.
