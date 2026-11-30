@@ -73,6 +73,15 @@
 (use-package wakatime-mode
   :ensure t
   :config
+  ;; wakatime-mode.el has no lexical-binding cookie, so the url-retrieve
+  ;; callbacks of its CLI update check do not capture `callback' & co.
+  ;; and fail with "Symbol's value as variable is void: callback".
+  ;; Re-evaluate the source lexically until upstream adds the cookie.
+  (when-let* ((src (locate-library "wakatime-mode.el" t)))
+    (with-temp-buffer
+      (insert ";; -*- lexical-binding: t; -*-\n")
+      (insert-file-contents src)
+      (eval-buffer)))
   (global-wakatime-mode))
 
 (use-package visual-regexp-steroids
