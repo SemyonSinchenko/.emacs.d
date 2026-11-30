@@ -29,6 +29,12 @@
   :type 'directory
   :group 'my-desktop)
 
+(defcustom my-desktop-org-roam-db-file (locate-user-emacs-file "org-roam.db")
+  "SQLite cache of org-roam.  Keep it outside synced note folders
+\(`my-desktop-orgnote-dir'): it is rebuilt from the notes anyway."
+  :type 'file
+  :group 'my-desktop)
+
 (defcustom my-desktop-org-agenda-files nil
   "List of org files with TODOs for the agenda widget.
 Nil disables the agenda widget on the Home tab."
@@ -558,6 +564,54 @@ videos in Emacs."
 
 (defcustom my-desktop-enable-org-roam t
   "Enable org-roam (Desktop daemon becomes the single DB owner)."
+  :type 'boolean
+  :group 'my-desktop)
+
+(defcustom my-desktop-enable-orgnote nil
+  "Sync the OrgNote folder with an OrgNote server through orgnote-cli.
+Needs `orgnote-cli' (npm install -g orgnote-cli) and its accounts in
+`my-desktop-orgnote-config-file'."
+  :type 'boolean
+  :group 'my-desktop)
+
+(defcustom my-desktop-orgnote-config-file "~/.config/orgnote/config.toml"
+  "orgnote-cli config: TOML `[[accounts]]' tables (name, remoteAddress,
+token, rootFolder, ignorePatterns, ...).  Passed to the CLI as
+$ORGNOTE_CONFIG_PATH.  It holds the API token: keep it outside the repo."
+  :type 'file
+  :group 'my-desktop)
+
+(defcustom my-desktop-orgnote-account nil
+  "Account name of `my-desktop-orgnote-config-file' to sync.
+Nil: the only account, or ask when there are several (autosync then
+uses the first one)."
+  :type '(choice (const :tag "Ask / first" nil) string)
+  :group 'my-desktop)
+
+(defcustom my-desktop-orgnote-dir (or (getenv "ORGNOTE_FOLDER") "~/Orgnote")
+  "Folder of the OrgNote notes (orgnote-cli rootFolder), searched by
+C-c o o.  Defaults to $ORGNOTE_FOLDER, else ~/Orgnote."
+  :type 'directory
+  :group 'my-desktop)
+
+(defcustom my-desktop-orgnote-cli "orgnote-cli"
+  "orgnote-cli executable."
+  :type 'string
+  :group 'my-desktop)
+
+(defcustom my-desktop-orgnote-autosync nil
+  "Sync with the OrgNote server after saving a file of the OrgNote folder."
+  :type 'boolean
+  :group 'my-desktop)
+
+(defcustom my-desktop-orgnote-autosync-delay 10
+  "Seconds after the last save before the autosync runs.
+Saves within the delay are batched into one sync."
+  :type 'number
+  :group 'my-desktop)
+
+(defcustom my-desktop-orgnote-debug nil
+  "Pass --debug to orgnote-cli (output in the *orgnote* buffer)."
   :type 'boolean
   :group 'my-desktop)
 

@@ -225,9 +225,13 @@ Always include `lexical-binding: t` at the top of every file.
     p pause, k abort, l side-by-side layout, r run folder/report, m menu);
     `C-c l` - lexicon prefix (t transform, p prompt, d download, s status,
     r remove-last), bound only when `desktop-lexicon' is loaded;
-    `C-c o` - org prefix (a agenda, t todo list; `p` nested pomodoro prefix:
+    `C-c o` - org prefix (a agenda, t todo list, o fuzzy-pick a file in
+    `my-desktop-orgnote-dir', ~/Orgnote; `p` nested pomodoro prefix:
     p transient, s/S/P start/stop/pause, c context, m modeline toggle) with
     the pomodoro sub-keys bound only when `desktop-pomodoro' is loaded.
+  - `C-c n` - org-roam / OrgNote prefix (f find node, i insert node;
+    S sync, F force sync, v validate config, c edit the orgnote-cli
+    config.toml; the OrgNote keys only with `my-desktop-enable-orgnote').
   - `C-c b` - project prefix (`b` list/open a project workspace, `a` add
     a project, `s` built-in project switch dispatcher).
   - `C-c g` - git prefix (`g` Magit status of the project; difftastic
@@ -339,8 +343,11 @@ machinery code; add a `defcustom` to `desktop-config-defs.el` and read it.
   `my-desktop-first-frame-hook`.
 - **No server/daemon** for the Desktop: a stale "desktop" server socket broke
   `server-start` on relaunch; do not re-add daemon support.
-- Desktop Org paths (`~/Org`, `~/Org/org-roam/org-files/`) come from
-  `my-desktop-org-dir` / `my-desktop-org-roam-dir`.
+- Desktop Org paths (`~/Org`, `$ORGNOTE_FOLDER/org-files/`, default
+  `~/Orgnote/org-files/`) come from `my-desktop-org-dir` /
+  `my-desktop-org-roam-dir`; the org-roam DB
+  (`my-desktop-org-roam-db-file`, `~/.emacs.d/org-roam.db`) stays
+  outside the OrgNote folder so orgnote-cli never syncs it.
 
 ## Multi-agent Runs (desktop-mas)
 

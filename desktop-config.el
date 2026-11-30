@@ -24,7 +24,12 @@
 ;; ------------------------------------------------------------------
 
 (setq my-desktop-org-dir "~/Org")
-(setq my-desktop-org-roam-dir "~/Org/org-roam/org-files/")
+(setq my-desktop-orgnote-dir (or (getenv "ORGNOTE_FOLDER") "~/Orgnote"))
+;; org-roam notes live in the OrgNote folder; the DB stays out of it
+;; (default ~/.emacs.d/org-roam.db), so orgnote-cli never syncs it:
+(setq my-desktop-org-roam-dir
+      (expand-file-name "org-files/" my-desktop-orgnote-dir))
+;; (setq my-desktop-org-roam-db-file "~/.emacs.d/org-roam.db")
 (setq my-desktop-org-agenda-files '("~/Org/tasks.org" "~/Org/rec-tasks.org"))
 (setq my-desktop-manga-dir "~/Nextcloud/Books/Manga/")
 (setq my-desktop-music-dir "~/Nextcloud/Music/")
@@ -111,6 +116,24 @@
 (setq my-desktop-enable-popper t)
 (setq my-desktop-enable-org-roam t)
 (setq my-desktop-enable-org-modern t)
+;; OrgNote sync of the OrgNote folder through orgnote-cli (C-c n S
+;; sync, F force sync, v validate the config, c edit it).  The
+;; self-hosted server and its token live in
+;; ~/.config/orgnote/config.toml, never in this repo:
+;;   [[accounts]]
+;;   name = "home"
+;;   remoteAddress = "https://notes.example/v1"
+;;   token = "<API token from the web app>"
+;;   rootFolder = "~/Orgnote"
+;;   ignorePatterns = ["*~", "#*#", ".#*", "*.db"]
+(setq my-desktop-enable-orgnote t)
+;; (setq my-desktop-orgnote-config-file "~/.config/orgnote/config.toml")
+;; (setq my-desktop-orgnote-account "home")
+;; C-c o o picks a file from `my-desktop-orgnote-dir' (see Paths).
+;; Sync 10 s after the last save of a file in the OrgNote folder:
+;; (setq my-desktop-orgnote-autosync t)
+;; (setq my-desktop-orgnote-autosync-delay 10)
+;; (setq my-desktop-orgnote-debug t)
 ;; Pomodoro (pomm.el) under C-c o p.  GNOME notifications go over
 ;; D-Bus on every period change, work periods sync org-clock, the
 ;; bell plays when aplay/afplay is available:

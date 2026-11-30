@@ -168,7 +168,8 @@ Only populated when the pomodoro module is loaded.")
            ("s" . my-kitsu-search)               ; saved searches org file
            ("t" . my-kitsu-trending))            ; trending: kind x period
     (org ("a" . org-agenda)                      ; agenda dispatcher
-         ("t" . org-todo-list))                  ; TODOs from the agenda files
+         ("t" . org-todo-list)                   ; TODOs from the agenda files
+         ("o" . my-orgnote-find-file))           ; pick a file in ~/Orgnote
     (dbx ("f" . my-dbx-favorites))           ; favorite jobs dashboard
     (dbx-page ("*" . my-dbx-favorite-toggle)) ; star the job at point
     (pomodoro ("p" . pomm)                       ; transient UI
