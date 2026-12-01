@@ -43,6 +43,8 @@ blink-search/
 # --- Databases & History ---
 # База знаний Org-roam
 org-roam.db
+# LadybugDB snapshot of org-roam (org-roam-lbug)
+org-roam-lbug/
 # История проектов Projectile
 projectile-bookmarks.eld
 # Закладки

@@ -615,6 +615,37 @@ Saves within the delay are batched into one sync."
   :type 'boolean
   :group 'my-desktop)
 
+(defcustom my-desktop-enable-roam-lbug nil
+  "Load desktop-roam-lbug: a LadybugDB graph snapshot of the org-roam
+notes, queried by the AI chat through the always-on gptel tools
+roam_search, roam_node and roam_query.  Installs org-roam-lbug from
+GitHub (package-vc) on first start.  Needs `my-desktop-enable-org-roam'
+and the `lbug' CLI (`my-desktop-roam-lbug-executable')."
+  :type 'boolean
+  :group 'my-desktop)
+
+(defcustom my-desktop-roam-lbug-url
+  "https://github.com/SemyonSinchenko/org-roam-ladybug"
+  "Git URL org-roam-lbug is installed from."
+  :type 'string
+  :group 'my-desktop)
+
+(defcustom my-desktop-roam-lbug-executable "lbug"
+  "LadybugDB CLI: a name on PATH or a full path."
+  :type 'string
+  :group 'my-desktop)
+
+(defcustom my-desktop-roam-lbug-hub-tags '("umbrella")
+  "Org-roam tags of hub notes (Node.is_hub in the graph)."
+  :type '(repeat string)
+  :group 'my-desktop)
+
+(defcustom my-desktop-roam-lbug-sync-on-call nil
+  "Rebuild a stale graph before a tool answers (blocks Emacs for the
+build).  Nil: the answer only carries an out-of-sync warning."
+  :type 'boolean
+  :group 'my-desktop)
+
 (defcustom my-desktop-enable-org-modern t
   "Enable org-modern visuals in Org buffers."
   :type 'boolean

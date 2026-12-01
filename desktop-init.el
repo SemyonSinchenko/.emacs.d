@@ -201,6 +201,7 @@
              (desktop-torrent . my-desktop-enable-torrent)
              (desktop-comms . my-desktop-enable-telega)
              (desktop-ai . my-desktop-enable-ai)
+             (desktop-roam-lbug . my-desktop-enable-roam-lbug)
              (desktop-git-explain . my-desktop-enable-git-explain)
              (desktop-ocr . my-desktop-enable-ocr)
              (desktop-dsh . my-desktop-enable-dsh)

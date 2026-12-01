@@ -146,6 +146,15 @@
 ;; (setq my-desktop-pomodoro-org-clock nil)
 ;; (setq my-desktop-pomodoro-sound nil)
 (setq my-desktop-enable-ai t)
+;; org-roam notes as a LadybugDB graph for the AI chat: the gptel tools
+;; roam_search / roam_node / roam_query are on in every chat (@org-roam
+;; adds a system message).  Needs the lbug CLI on PATH:
+;; https://github.com/LadybugDB/ladybug/releases
+(setq my-desktop-enable-roam-lbug t)
+;; (setq my-desktop-roam-lbug-executable "~/.local/bin/lbug")
+;; (setq my-desktop-roam-lbug-hub-tags '("umbrella"))
+;; Rebuild a stale graph before answering instead of only warning:
+;; (setq my-desktop-roam-lbug-sync-on-call t)
 ;; C-c g e: LLM explainer of uncommitted changes (uses the AI backends).
 ;; Lockfiles are skipped by default, see my-desktop-git-explain-exclude:
 (setq my-desktop-enable-git-explain t)
