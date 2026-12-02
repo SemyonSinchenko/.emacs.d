@@ -227,7 +227,8 @@
 ;; The remote stays ground truth for everything else; if the server
 ;; copy changed since the last exchange, the push is rejected and a
 ;; diff3/smerge resolution session opens.
-(setq my-desktop-backsync-files '("inbox-mobile.org" "tasks.org" "rec-tasks.org"))
+(setq my-desktop-backsync-files
+      '("inbox-mobile.org" "tasks.org" "rec-tasks.org" "work.org"))
 
 ;; ------------------------------------------------------------------
 ;; 8. Torrent (transmission-daemon RPC)
@@ -349,7 +350,7 @@
 ;;     rclone pull would drop it) and is git-ignored.
 ;; ------------------------------------------------------------------
 (setq my-desktop-enable-work t)
-;; (setq my-desktop-work-file "~/.emacs.d/work.org")
+(setq my-desktop-work-file "~/Org/work.org")
 ;; (setq my-desktop-work-states
 ;;       '("WIP(w)" "REVIEW(r)" "CHANGES(c)" "WAIT(p)" "|"
 ;;         "MERGED(m)" "DROPPED(d)"))
