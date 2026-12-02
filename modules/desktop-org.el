@@ -112,15 +112,26 @@ With NO-PROMPT take the first account instead of asking."
           (car names)))))
 
 (defun my-orgnote--revert-buffers ()
-  "Revert unmodified buffers whose files the sync changed on disk."
-  (let ((dir (my-desktop--expand my-desktop-orgnote-dir)))
+  "Revert unmodified buffers whose files the sync changed on disk.
+Buffers whose files the sync removed (moved to an archive on the
+server, say) are left as they are and reported."
+  (let ((dir (my-desktop--expand my-desktop-orgnote-dir))
+        gone)
     (dolist (buf (buffer-list))
       (with-current-buffer buf
         (when (and buffer-file-name
                    (not (buffer-modified-p))
                    (file-in-directory-p buffer-file-name dir)
                    (not (verify-visited-file-modtime buf)))
-          (revert-buffer t t t))))))
+          (if (not (file-exists-p buffer-file-name))
+              (push (buffer-name) gone)
+            (condition-case err
+                (revert-buffer t t t)
+              (error (message "[orgnote] revert %s: %s"
+                              (buffer-name) (error-message-string err))))))))
+    (when gone
+      (message "[orgnote] removed on the server, still open: %s"
+               (string-join (nreverse gone) ", ")))))
 
 (defun my-orgnote--sentinel (proc _event)
   "Report the end of orgnote-cli PROC; refresh buffers and org-roam."
