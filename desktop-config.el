@@ -336,6 +336,27 @@
 ;;       '(("model" . "...")))
 
 ;; ------------------------------------------------------------------
+;; 9c'. Work items (C-c a d w): one Org file of the branches in flight,
+;;     their PRs and agent sessions, with a dashboard.
+;;       C-c a d w n  new work for this branch: prefilled capture, write
+;;                    a note, C-c C-c files it and starts an agent
+;;       C-c a d w w  dashboard: RET resumes the latest session (offers
+;;                    git switch), s pick a session, t state, o item,
+;;                    a file a session, P PR, G Magit, M done, / project
+;;       C-c a d w a  file an existing session under an item
+;;     New shells are filed by themselves under the item of the
+;;     project's current branch.  The file lives outside ~/Org (the
+;;     rclone pull would drop it) and is git-ignored.
+;; ------------------------------------------------------------------
+(setq my-desktop-enable-work t)
+;; (setq my-desktop-work-file "~/.emacs.d/work.org")
+;; (setq my-desktop-work-states
+;;       '("WIP(w)" "REVIEW(r)" "CHANGES(c)" "WAIT(p)" "|"
+;;         "MERGED(m)" "DROPPED(d)"))
+;; (setq my-desktop-work-base-branches '("main" "master" "develop"))
+;; (setq my-desktop-work-fetch-pr nil) ; no `gh pr view' on new items
+
+;; ------------------------------------------------------------------
 ;; 9d. Multi-agent runs (C-c a m) and podman (C-c p)
 ;;     Two agents on one project, side by side, driven by Emacs:
 ;;       C-c a m o  openspec: the lead drafts the change, the

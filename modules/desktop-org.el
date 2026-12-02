@@ -133,21 +133,37 @@ server, say) are left as they are and reported."
       (message "[orgnote] removed on the server, still open: %s"
                (string-join (nreverse gone) ", ")))))
 
+(defun my-orgnote--output-error-p (proc)
+  "Non-nil when the output of orgnote-cli PROC has an [ERROR] line.
+orgnote-cli 0.64 logs unexpected errors and still exits with 0, so the
+exit code alone does not tell a failed run."
+  (when-let* ((start (process-get proc 'my-orgnote-start))
+              (buf (process-buffer proc))
+              ((buffer-live-p buf)))
+    (with-current-buffer buf
+      (save-excursion
+        (goto-char start)
+        ;; The level tag may be wrapped in ANSI color codes.
+        (re-search-forward "\\[\\(?:\e\\[[0-9;]*m\\)*ERROR\\b" nil t)))))
+
 (defun my-orgnote--sentinel (proc _event)
   "Report the end of orgnote-cli PROC; refresh buffers and org-roam."
   (unless (process-live-p proc)
     (setq my-orgnote--process nil)
     (let ((code (process-exit-status proc))
           (what (process-get proc 'my-orgnote-what)))
-      (if (and (eq (process-status proc) 'exit) (zerop code))
+      (if (and (eq (process-status proc) 'exit) (zerop code)
+               (not (my-orgnote--output-error-p proc)))
           (progn
             (when (process-get proc 'my-orgnote-sync)
               (my-orgnote--revert-buffers)
               (when (fboundp 'org-roam-db-sync)
                 (org-roam-db-sync)))
             (message "[orgnote] %s done" what))
-        (message "[orgnote] %s failed (exit %s), see %s"
-                 what code my-orgnote--buffer)))))
+        (message "[orgnote] %s failed (%s), see %s"
+                 what (if (zerop code) "[ERROR] in output"
+                        (format "exit %s" code))
+                 my-orgnote--buffer)))))
 
 (defun my-orgnote--run (args what &optional sync)
   "Run orgnote-cli with ARGS in the background; WHAT names it.
@@ -176,6 +192,10 @@ SYNC non-nil: the run changes notes, so refresh them at the end."
                             (and my-desktop-orgnote-debug '("--debug")))
            :sentinel #'my-orgnote--sentinel))
     (process-put my-orgnote--process 'my-orgnote-what what)
+    ;; A position, not a marker: the process filter inserts before
+    ;; markers, so a marker at the end would follow the output.
+    (process-put my-orgnote--process 'my-orgnote-start
+                 (with-current-buffer buf (point-max)))
     (process-put my-orgnote--process 'my-orgnote-sync sync)
     (message "[orgnote] %s..." what)))
 

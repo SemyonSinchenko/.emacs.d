@@ -207,6 +207,7 @@
              (desktop-dsh . my-desktop-enable-dsh)
              (desktop-dsh-acp . my-desktop-enable-dsh-acp)
              (desktop-mas . my-desktop-enable-mas)
+             (desktop-work . my-desktop-enable-work)
              (desktop-agents . my-desktop-enable-agents)
              (desktop-podman . my-desktop-enable-podman)
              (desktop-roguelike . my-desktop-enable-roguelike)

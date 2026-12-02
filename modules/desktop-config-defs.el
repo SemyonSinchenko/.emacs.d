@@ -1083,6 +1083,45 @@ An alist of (OPTION . VALUE), passed to agent-shell like
   :group 'my-desktop)
 
 ;; ------------------------------------------------------------------
+;; 9c'. Work items (desktop-work): branches, PRs and their ACP sessions
+;; ------------------------------------------------------------------
+
+(defcustom my-desktop-enable-work t
+  "Load desktop-work: work items (a branch, its PR and its agent
+sessions) in one Org file, with a dashboard; C-c a d w."
+  :type 'boolean
+  :group 'my-desktop)
+
+(defcustom my-desktop-work-file (locate-user-emacs-file "work.org")
+  "The Org file of all work items, one heading per project branch.
+Not under `my-desktop-org-dir' by default: the rclone pull treats the
+remote as ground truth and would drop a local-only file."
+  :type 'file
+  :group 'my-desktop)
+
+(defcustom my-desktop-work-states
+  '("WIP(w)" "REVIEW(r)" "CHANGES(c)" "WAIT(p)" "|" "MERGED(m)"
+    "DROPPED(d)")
+  "TODO keywords of work items, in `org-todo-keywords' sequence form.
+Written as the #+TODO line of a new `my-desktop-work-file'; a new
+item gets the first state.  Done states (after \"|\") are hidden in
+the dashboard until toggled."
+  :type '(repeat string)
+  :group 'my-desktop)
+
+(defcustom my-desktop-work-base-branches '("main" "master" "develop")
+  "Branches that are no work of their own.
+A new work item on one of them offers to create a branch first."
+  :type '(repeat string)
+  :group 'my-desktop)
+
+(defcustom my-desktop-work-fetch-pr t
+  "Look up the branch's pull request with `gh' when creating an item.
+Needs the GitHub CLI; without it (or a PR) the :PR: field stays empty."
+  :type 'boolean
+  :group 'my-desktop)
+
+;; ------------------------------------------------------------------
 ;; 9d. Multi-agent runs (desktop-mas) and podman helpers
 ;; ------------------------------------------------------------------
 

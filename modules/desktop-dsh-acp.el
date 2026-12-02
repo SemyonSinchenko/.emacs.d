@@ -874,7 +874,9 @@ with prefix argument PROMPT-FOR-FILE, prompt for a project file."
     ("k" "Kill agent" my-dsh-acp-kill :transient nil)
     ("R" "Restart agent" my-dsh-acp-restart :transient nil)
     ("n" "Clear agent buffer" my-dsh-acp-clear-buffer :transient nil)
-    ("f" "Send file to agent" my-dsh-acp-send-file :transient nil)]])
+    ("f" "Send file to agent" my-dsh-acp-send-file :transient nil)
+    ("w" "Work items…" my-work-menu
+     :if (lambda () (fboundp 'my-work-menu)))]])
 
 (provide 'desktop-dsh-acp)
 ;;; desktop-dsh-acp.el ends here
